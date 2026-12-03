@@ -23,7 +23,7 @@ Vai do nhóm tự chia theo hai phần của lab:
 
 | STT | Họ và tên | MSSV | Vai |
 | --: | --------- | ---- | --- |
-|   1 |           |      |     |
+|   1 | Đặng Khắc Hoàng Minh          |      | A: Environment |
 |   2 |           |      |     |
 |   3 |           |      |     |
 

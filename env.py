@@ -104,6 +104,16 @@ def is_goal(task: dict[str, Any], state: dict[str, int]) -> bool:
     return state["a"] == task["meta"]["target"]
 
 
+def task_key(task: dict[str, Any]) -> tuple[int, int, int]:
+    """Return the seed-independent identity used to deduplicate equivalent tasks.
+
+    Different seeds can produce the same puzzle. Dataset scripts should dedupe
+    on this tuple (capacities and target), not on ``task['id']`` or ``seed``.
+    """
+    meta = task["meta"]
+    return (meta["capacity_a"], meta["capacity_b"], meta["target"])
+
+
 def _gcd(left: int, right: int) -> int:
     while right:
         left, right = right, left % right
