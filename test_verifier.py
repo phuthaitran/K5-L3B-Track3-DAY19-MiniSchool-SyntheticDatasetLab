@@ -149,6 +149,34 @@ def test_goal_reached_midway_then_undone_fails():
     assert code_of(task, answer(solve(task) + ["empty_a"])) == "wrong_final_state"
 
 
+def test_v2_extra_step_after_goal_fails():
+    # Real case from manual review (jug-23 run 3, jug-36 run 0): A=6, B=5,
+    # target 1. "fill_a,pour_a_to_b" reaches the goal; a trailing "empty_b"
+    # keeps A at 1 L but is an extra step. v1 PASSed it, humans said FAIL.
+    task = reset(23)
+    assert task["meta"] == {"capacity_a": 6, "capacity_b": 5, "target": 1}
+    result = verify(task, answer(["fill_a", "pour_a_to_b", "empty_b"]))
+    assert not result["pass"]
+    assert result["code"] == "steps_after_goal"
+    assert result["first_goal_step"] == 2
+    assert result["steps_after_goal"] == 1
+
+
+def test_v2_goal_left_and_reached_again_fails():
+    # Reaching the goal, leaving it, and coming back still has extra steps.
+    task = reset(23)
+    acts = ["fill_a", "pour_a_to_b", "empty_a", "empty_b", "fill_a", "pour_a_to_b"]
+    assert code_of(task, answer(acts)) == "steps_after_goal"
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_v2_reference_stops_exactly_at_goal(seed):
+    task = reset(seed)
+    result = verify(task, answer(solve(task)))
+    assert result["steps_after_goal"] == 0
+    assert result["first_goal_step"] == result["n_actions"]
+
+
 def test_target_in_jug_b_fails():
     # Find a seed where pouring leaves the target in B but not in A.
     for seed in range(200):

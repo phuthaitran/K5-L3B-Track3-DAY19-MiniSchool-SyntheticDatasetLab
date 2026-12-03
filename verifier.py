@@ -6,9 +6,13 @@ ends with exactly the target amount. It never trusts the model: every failure
 mode (bad format, unknown action, exception, tampered task) returns FAIL with a
 machine-readable ``code`` and a human-readable ``reason``.
 
+v2 (after manual review of v1, 52/54 agreement): the sequence must stop as
+soon as jug A first holds the target. Extra actions after that point (e.g.
+``empty_b`` once A already has the target) are FAIL ``steps_after_goal``.
+
 Re-score a JSONL file of model runs (each line needs ``seed`` and ``output``)::
 
-    python verifier.py data/raw.jsonl > data/scored.jsonl
+    python verifier.py data/raw.jsonl --out data/scored.jsonl
 """
 
 from __future__ import annotations
@@ -21,7 +25,7 @@ from typing import Any
 
 from env import ACTION_IDS, reset, step
 
-VERIFIER_VERSION = "v1"
+VERIFIER_VERSION = "v2"
 
 # Hard limits. The longest shortest-solution over seeds 0..199 is 16 actions.
 MAX_OUTPUT_CHARS = 20_000
@@ -123,21 +127,29 @@ def verify(task: dict[str, Any], output: Any) -> dict[str, Any]:
 
     canonical = reset(task["seed"])
     state = dict(canonical["initial_state"])
+    target = canonical["meta"]["target"]
     noop_steps = 0
+    first_goal_step: int | None = None  # 1-based index of first goal state
     try:
-        for action in actions:
+        for index, action in enumerate(actions, 1):
             new_state = step(canonical, state, action)
             if new_state == state:
                 noop_steps += 1
             state = new_state
+            if first_goal_step is None and state["a"] == target:
+                first_goal_step = index
     except Exception as exc:  # any exception is a FAIL, never a PASS
         return _result(False, "replay_error", f"replay raised {exc!r}")
 
-    target = canonical["meta"]["target"]
+    steps_after_goal = (
+        len(actions) - first_goal_step if first_goal_step is not None else 0
+    )
     extra = {
         "actions": actions,
         "n_actions": len(actions),
         "noop_steps": noop_steps,
+        "first_goal_step": first_goal_step,
+        "steps_after_goal": steps_after_goal,
         "final_state": state,
     }
     if state["a"] != target:
@@ -145,6 +157,14 @@ def verify(task: dict[str, Any], output: Any) -> dict[str, Any]:
             False,
             "wrong_final_state",
             f"jug A ends with {state['a']} L, target is {target} L",
+            **extra,
+        )
+    if steps_after_goal:
+        return _result(
+            False,
+            "steps_after_goal",
+            f"jug A already holds {target} L after action {first_goal_step}; "
+            f"{steps_after_goal} extra action(s) follow",
             **extra,
         )
     return _result(

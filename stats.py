@@ -82,7 +82,14 @@ def compute_stats(in_path: Path, sample_limit: int = 5) -> dict[str, Any]:
         "api_error_runs": api_error_runs,
         "verifier_fail_runs": fail_runs,
         "model_evaluated_runs": total_runs - api_error_runs,
+        # pass_rate counts API errors in the denominator; pass_rate_evaluated
+        # only counts runs where the model actually answered.
         "pass_rate": round(pass_runs / total_runs, 4) if total_runs else 0.0,
+        "pass_rate_evaluated": (
+            round(pass_runs / (total_runs - api_error_runs), 4)
+            if total_runs - api_error_runs
+            else 0.0
+        ),
         "kept_after_dedup": len(unique_pass_keys),
         "tasks_total": tasks_total,
         "tasks_with_evaluated_runs": tasks_with_evaluated_runs,

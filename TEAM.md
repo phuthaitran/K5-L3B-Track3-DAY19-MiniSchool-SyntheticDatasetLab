@@ -24,12 +24,65 @@ Vai do nhóm tự chia theo hai phần của lab:
 | STT | Họ và tên            | MSSV        | Vai                  |
 | --: | -------------------- | ----------- | -------------------- |
 |   1 | Đặng Khắc Hoàng Minh |             | A: Environment       |
-|   2 |                      |             |                      |
+|   2 | Trần Phú Thái        | 2A202604001 | B: Verifier          |
 |   3 | Quách Ngọc Huy       | 2A202603956 | C: Dataset và README |
 
 ## Cá nhân
 
 Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi tiêu đề thành họ tên không dấu và MSSV, ví dụ `## NguyenVanAn-20241234`).
+
+## TranPhuThai-2A202604001
+
+### Phần việc phụ trách
+Verifier - `verifier.py`, `test_verifier.py`, quy định định dạng đáp án, thử lừa verifier, ra bản v1 rồi vá lại bằng v2
+
+### Đóng góp cụ thể
+- Verifier và test_verifier v1 và v2
+- Kết quả chấm tay khớp 52/54 case, 5 lượt đổi kết quả ở v2
+
+### Bằng chứng
+- File: `verifier.py`, `test_verifier.py`, `data/manual_review.csv`, `scored.jsonl`, `scored_v1.jsonl`
+
+## TranPhuThai-2A202604001
+
+### Phần việc phụ trách
+
+Phần 1 — Verifier: `verifier.py`, `test_verifier.py`, `review_sample.py`,
+`data/manual_review.csv`; mục 2, 3 và các giới hạn liên quan đến verifier trong `README.md`.
+
+### Đóng góp cụ thể
+
+- **Verifier kiểm gì:** dựng lại task từ `reset(seed)` (không tin `meta` truyền vào), bỏ
+  khối `<think>`, yêu cầu đúng một dòng `ANSWER:`, mỗi action phải nằm trong `ACTION_IDS`,
+  tối đa 40 action, replay bằng `env.step` (exception → FAIL), PASS khi bình A cuối cùng có
+  đúng `target`. Mỗi kết quả có `code` + `reason` + `verifier_version`.
+- **Ca đã thử lừa (test):** output rỗng/quá dài, đáp án hằng số, liệt kê nhiều dòng
+  `ANSWER:`, chép dòng mẫu trong prompt, sai chính tả action, đạt mục tiêu rồi đổ đi,
+  đúng lượng ở bình B, sửa `meta`/`initial_state`, thiếu seed: tất cả bị chặn.
+- **Chấm tay trên output thật:** 54 mẫu (20 PASS ngẫu nhiên seed 19 + 34 FAIL của v1).
+  v1 đồng ý 52/54; 34/34 FAIL đúng là sai. 2 ca lệch (`jug-23` run 3, `jug-36` run 0)
+  là verifier PASS lời giải `fill_a,pour_a_to_b,empty_b`, có bước thừa sau khi bình A
+  đã đạt 1 L. Phân loại 34 FAIL: 14 do output bị cắt ở `max_tokens = 1024`, 0 lượt bị
+  loại vì sai định dạng dòng đáp án.
+- **Vá v1 → v2:** FAIL `steps_after_goal` khi còn action sau lần đầu bình A đạt `target`.
+  Chấm lại 200 lượt: đúng 5 lượt đổi PASS → FAIL, còn lại giữ nguyên. Số mới: 86/125
+  PASS (68.8%), 34 mẫu giữ sau bỏ trùng. Ghi rõ trong README là v2 chặt hơn prompt và
+  độ đồng ý 54/54 của v2 không độc lập.
+- Thêm `pass_rate_evaluated` vào `stats.py` (không tính lỗi API vào mẫu số).
+- Có dùng AI coding assistant để viết `verifier.py`, `test_verifier.py`,
+  `review_sample.py` và cập nhật README; phần chấm tay `human_pass` do mình tự chấm.
+
+### Bằng chứng
+
+- File: `verifier.py`, `test_verifier.py`, `review_sample.py`, `data/manual_review.csv`,
+  `data/scored_v1.jsonl` (kết quả v1), `data/scored.jsonl` (kết quả v2).
+- Commit: `a290a48` (verifier v1 + test), `<mã commit v2>` (verifier v2, chấm tay, README).
+- Lệnh tính lại:
+  - `python -m pytest -q` → 183 passed (182 trong `test_verifier.py`).
+  - `python review_sample.py score --csv data/manual_review.csv` → đồng ý 52/54 (v1).
+  - `python verifier.py data/raw.jsonl --out data/scored.jsonl` rồi
+    `python stats.py --in data/scored.jsonl` → 86 PASS, 39 FAIL, 75 `api_error`.
+- Phần chưa làm: chưa có mẫu chấm tay mới, độc lập cho v2; chỉ một người chấm.
 
 ## QuachNgocHuy-2A202603956
 
