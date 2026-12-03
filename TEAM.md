@@ -9,7 +9,7 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 - Tên nhóm (`TenNhom`, không dấu, không khoảng trắng):
 - Lớp: `L3A` / `L3B`
 - Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được):
-- Task nhóm chọn:
+- Task nhóm chọn: Hai bình nước có dung tích sinh theo seed; đo đúng lượng mục tiêu trong bình A bằng các thao tác đổ đầy, đổ hết và rót giữa bình.
 
 ## Thành viên
 
