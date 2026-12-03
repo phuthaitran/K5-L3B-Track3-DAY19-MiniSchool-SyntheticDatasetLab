@@ -34,18 +34,6 @@ Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi ti�
 ## TranPhuThai-2A202604001
 
 ### Phần việc phụ trách
-Verifier - `verifier.py`, `test_verifier.py`, quy định định dạng đáp án, thử lừa verifier, ra bản v1 rồi vá lại bằng v2
-
-### Đóng góp cụ thể
-- Verifier và test_verifier v1 và v2
-- Kết quả chấm tay khớp 52/54 case, 5 lượt đổi kết quả ở v2
-
-### Bằng chứng
-- File: `verifier.py`, `test_verifier.py`, `data/manual_review.csv`, `scored.jsonl`, `scored_v1.jsonl`
-
-## TranPhuThai-2A202604001
-
-### Phần việc phụ trách
 
 Phần 1 — Verifier: `verifier.py`, `test_verifier.py`, `review_sample.py`,
 `data/manual_review.csv`; mục 2, 3 và các giới hạn liên quan đến verifier trong `README.md`.
@@ -76,7 +64,7 @@ Phần 1 — Verifier: `verifier.py`, `test_verifier.py`, `review_sample.py`,
 
 - File: `verifier.py`, `test_verifier.py`, `review_sample.py`, `data/manual_review.csv`,
   `data/scored_v1.jsonl` (kết quả v1), `data/scored.jsonl` (kết quả v2).
-- Commit: `a290a48` (verifier v1 + test), `<mã commit v2>` (verifier v2, chấm tay, README).
+- Commit: `a290a48` (verifier v1 + test), `a63ef53` (verifier v2, chấm tay, README).
 - Lệnh tính lại:
   - `python -m pytest -q` → 183 passed (182 trong `test_verifier.py`).
   - `python review_sample.py score --csv data/manual_review.csv` → đồng ý 52/54 (v1).
