@@ -6,9 +6,9 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 
 ## Thông tin nhóm
 
-- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng):
-- Lớp: `L3A` / `L3B`
-- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được):
+- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng): MiniSchool
+- Lớp: `L3B`
+- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được): https://github.com/phuthaitran/K5-L3B-Track3-DAY19-MiniSchool-SyntheticDatasetLab
 - Task nhóm chọn: Hai bình nước có dung tích sinh theo seed; đo đúng lượng mục tiêu trong bình A bằng các thao tác đổ đầy, đổ hết và rót giữa bình.
 
 ## Thành viên
@@ -23,13 +23,34 @@ Vai do nhóm tự chia theo hai phần của lab:
 
 | STT | Họ và tên            | MSSV        | Vai                  |
 | --: | -------------------- | ----------- | -------------------- |
-|   1 | Đặng Khắc Hoàng Minh |             | A: Environment       |
+|   1 | Đặng Khắc Hoàng Minh | 2A202604082 | A: Environment       |
 |   2 | Trần Phú Thái        | 2A202604001 | B: Verifier          |
 |   3 | Quách Ngọc Huy       | 2A202603956 | C: Dataset và README |
 
 ## Cá nhân
 
 Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi tiêu đề thành họ tên không dấu và MSSV, ví dụ `## NguyenVanAn-20241234`).
+
+## DangKhacHoangMinh-2A202604082
+
+### Phần việc phụ trách
+
+Phần 1 — Environment: `env.py`, `reference.py`.
+
+### Đóng góp cụ thể
+
+- Cài đặt `reset(seed)` để sinh task đong nước hai bình có thể tái lập theo seed; task gồm prompt, metadata, trạng thái đầu và danh sách action.
+- Cài đặt sáu action (`fill_a`, `fill_b`, `empty_a`, `empty_b`, `pour_a_to_b`, `pour_b_to_a`), `step()` để cập nhật state, và `is_goal()` để xác định bình A đạt đúng lượng mục tiêu.
+- Viết bộ giải tham chiếu BFS tìm chuỗi action ngắn nhất, cùng hàm replay để kiểm tra trạng thái cuối.
+- Chạy audit seed `0..49`: 50/50 task có lời giải tham chiếu, tổng cộng 330 action trong các lời giải.
+- Thêm `task_key(task)` trả về `(capacity_a, capacity_b, target)` để nhận diện task trùng nội dung giữa các seed khi khử trùng dataset.
+- Có dùng AI coding assistant để hỗ trợ viết `env.py`, `reference.py` và mục đóng góp này trong `TEAM.md`.
+
+### Bằng chứng
+
+- File: `env.py`, `reference.py`.
+- Commit: `820d231` (environment và solver), `0745f71` (khóa khử trùng task).
+- Lệnh chạy lại audit: `python reference.py` → `{"seeds_checked": 50, "solved": 50, "total_actions": 330}`.
 
 ## TranPhuThai-2A202604001
 
