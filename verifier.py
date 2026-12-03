@@ -13,6 +13,7 @@ Re-score a JSONL file of model runs (each line needs ``seed`` and ``output``)::
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -154,24 +155,43 @@ def verify(task: dict[str, Any], output: Any) -> dict[str, Any]:
     )
 
 
-def _rescore(path: str) -> None:
-    """Score every JSONL record in ``path``; write records to stdout, counts to stderr."""
+def _rescore(path: str, output_path: str | None = None) -> None:
+    """Score every JSONL record, optionally writing UTF-8 JSONL to a file."""
     counts: dict[str, int] = {}
-    with open(path, encoding="utf-8") as handle:
-        for line in handle:
+    source = open(path, encoding="utf-8")
+    destination = open(output_path, "w", encoding="utf-8", newline="\n") if output_path else None
+    try:
+        for line in source:
             if not line.strip():
                 continue
             record = json.loads(line)
-            result = verify(reset(record["seed"]), record.get("output"))
-            record.update(result)
-            counts[result["code"]] = counts.get(result["code"], 0) + 1
-            print(json.dumps(record, ensure_ascii=False))
+            # An API failure has no model output to rescore. Preserve it so a
+            # re-score does not turn the original ``api_error`` into a parser
+            # error such as ``empty_output``.
+            if record.get("code") == "api_error" and not record.get("output"):
+                result_code = "api_error"
+            else:
+                result = verify(reset(record["seed"]), record.get("output"))
+                record.update(result)
+                result_code = result["code"]
+            counts[result_code] = counts.get(result_code, 0) + 1
+            line_out = json.dumps(record, ensure_ascii=False)
+            if destination:
+                destination.write(line_out + "\n")
+            else:
+                print(line_out)
+    finally:
+        source.close()
+        if destination:
+            destination.close()
     total = sum(counts.values())
     summary = {"total": total, "pass": counts.get("pass", 0), "by_code": counts}
     print(json.dumps(summary, sort_keys=True), file=sys.stderr)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: python verifier.py RUNS.jsonl > SCORED.jsonl")
-    _rescore(sys.argv[1])
+    parser = argparse.ArgumentParser(description="Rescore JSONL model runs.")
+    parser.add_argument("input", help="Input JSONL file.")
+    parser.add_argument("--out", help="UTF-8 output JSONL path (recommended on PowerShell).")
+    args = parser.parse_args()
+    _rescore(args.input, args.out)
