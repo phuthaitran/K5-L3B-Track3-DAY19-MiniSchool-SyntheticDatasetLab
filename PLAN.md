@@ -53,6 +53,10 @@ Tôi đã đọc README, RUBRIC, TEAM.md và nội dung guide (gồm cả phần
 
 **Bước 1 (phút 15–45), làm song song:**
 - **A:** viết `reset(seed)` để tạo task. Chạy lời giải tham chiếu trên khoảng 50 seed và loại những task không giải được (guide nêu ví dụ: bình 6 lít và 9 lít không bao giờ đong được 4 lít).
+**Cần báo cho A**
+Task trùng nhau nhiều: chỉ có 133 task khác nhau, và 200 seed ra 101 task khác nhau (ví dụ task (4, 6, 2) xuất hiện 9 lần). A nên thêm hàm trả về khóa (capacity_a, capacity_b, target) để C bỏ trùng theo task. Nếu không, số liệu trong README sẽ bị thổi phồng.
+Độ khó lệch về phía dễ: 28/200 task (14%) chỉ cần 2 bước, 71 task cần 4 bước. Nếu model giải gần hết thì A có thể mở rộng dung tích bình (ví dụ đến 15) hoặc bỏ các task có lời giải ngắn hơn 4 bước. Nên đợi đo pass rate thật rồi mới quyết.
+
 - **B:** viết verifier v1 cùng các bài test, rồi đóng vai "model lười" và thử 8 kiểu lừa trong checklist:
   1. Trả về hằng số hoặc đáp án phổ biến nhất.
   2. Output rỗng, quá dài, hoặc sai định dạng.
@@ -63,6 +67,10 @@ Tôi đã đọc README, RUBRIC, TEAM.md và nội dung guide (gồm cả phần
   7. Đáp án nằm sẵn trong prompt hoặc trong state.
   8. Timeout hoặc exception bị tính là PASS.
 - **C:** viết `generate.py` dùng verifier tạm. Chạy thử khoảng 10 task × 4 lượt để kiểm tra luồng end-to-end và lưu kết quả ra file jsonl.
+**Cần báo cho C**
+Lưu nguyên văn output thô cùng seed vào jsonl, để lệnh chấm lại ở trên dùng được.
+Khi đo thử, đếm riêng các lỗi định dạng (no_answer, unknown_action). Nếu chúng chiếm nhiều thì sửa prompt, đừng nới verifier.
+noop_steps > 0 nghĩa là lời giải đúng nhưng có bước thừa. Có thể dùng nó để lọc dataset cho sạch hơn.
 
 **Bước 2 (phút 45–55): ghép lại và chạy thử.**
 - Ghép env, verifier và generator thật, chạy 10 task × 4–8 lượt để đo pass rate p thật.
